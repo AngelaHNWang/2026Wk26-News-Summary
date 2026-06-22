@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk25 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b1120;
+            background-image: radial-gradient(ellipse at 50% -20%, #1e293b 0%, transparent 60%);
+            color: #e2e8f0;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            line-height: 1.4;
+            padding: 0.8rem 1rem;
+            margin: 0;
+            min-height: 100vh;
+            overflow-y: hidden;
+        }
+
+        /* === 標題區與歷史選單 === */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid #334155;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1px;
+            margin-bottom: 0;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+            flex-grow: 1;
+            text-align: center;
+        }
+        .history-nav {
+            position: relative;
+        }
+        .history-select {
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 0.3rem 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .history-select:hover {
+            border-color: #38bdf8;
+        }
+
+        /* === 四欄版面 === */
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            align-items: stretch;
+            height: calc(100vh - 4.5rem);
+        }
+
+        .info-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            height: 100%;
+        }
+
+        /* === 分組標題 === */
+        .group-title {
+            display: none;
+        }
+
+        /* === 分類區塊 === */
+        .cat-section {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: 0.6rem;
+        }
+        .cat-title {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid #334155;
+            border-top: 3px solid #22d3ee;
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #22d3ee;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            min-height: 4rem;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+
+        /* === 區塊層級 AI 觀點 (高亮色塊) === */
+        .section-impact {
+            margin-bottom: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(14, 165, 233, 0.25) 100%);
+            border-left: 4px solid #38bdf8;
+            padding: 0.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        }
+        .section-impact .impact-content {
+            font-size: 0.9rem;
+            color: #e0f2fe;
+            line-height: 1.6;
+            font-weight: 500;
+            margin: 0;
+        }
+        .section-impact strong {
+            color: #7dd3fc;
+            font-weight: 800;
+            margin-right: 0.2rem;
+            letter-spacing: 0.5px;
+            font-size: 0.95rem;
+        }
+
+        /* === 新聞清單 === */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 0.4rem;
+        }
+        .news-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .news-list::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 4px;
+        }
+        .news-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            border-left: 3px solid #38bdf8;
+            border-radius: 8px;
+            padding: 0.6rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .news-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: #475569;
+            transform: translateX(2px);
+        }
+        .news-header-compact {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+        .news-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.35;
+        }
+        .news-summary {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .link-btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .link-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+
+
+        /* === 響應式 === */
+        @media (max-width: 900px) {
+            .infographic-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 1rem;
+            }
+            .news-actions, .icon-btn {
+                display: none;
+            }
+            .impact-panel, .full-panel {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div style="width: 150px;"></div> <!-- 排版平衡用 -->
+        <h1>2026wk25 News Summary</h1>
+        <div style="width: 150px; text-align: right;">
+            
+                <div class="history-nav">
+                    <select class="history-select" onchange="if(this.value) window.location.href=this.value;">
+                        <option value="">切換歷史週報...</option>
+                        <option value="2026wk25.html" selected>2026wk25</option><option value="2026wk24.html" >2026wk24</option>
+                    </select>
+                </div>
+                
+        </div>
+    </div>
+
+    <div class="infographic-grid"><div class="info-column"><div class="cat-section"><h3 class="cat-title">台灣經濟奇蹟從製造到高科技引領全球</h3>
+                    <div class="section-impact" id="impact_section_國際經濟">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 綜合觀之，儘管本週國際經濟新聞未直接點名筆電市場或華碩，其揭示的台灣AI助攻下整體成長動能與科技底蘊，正透過AI半導體需求間接驅動AI PC市場發展，對華碩構成長期戰略利多。然而，全球經濟不確定性及供應鏈韌性挑戰仍為其營運前景帶來潛在變數。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">副總統：以信任為核心 政府產業共同打造「台灣品牌」</h4>
+                                <a href="https://taronews.tw/2026/06/18/1201720/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">副總統蕭美琴呼籲政府與產業界以「信任」為核心，共同打造「台灣品牌」，藉由非紅供應鏈、產品品質與技術提升台灣競爭力。她指出政府將提供水電、人才等關鍵資源，並承諾建立有利創新的法規環境與推動「均衡台灣」發展。此策略旨在協助百工百業共享經濟成長，並擴大支持中小企業數位轉型。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">【蔡明芳時間】台灣經濟發展—從家電組裝到晶圓製造的奇蹟</h4>
+                                <a href="https://www.rti.org.tw/programnews?uid=4&pid=107056" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">主持人蔡明芳與陽明交大洪紹洋所長探討台灣科技業發展歷程。洪紹洋指出，台灣高科技產業從1950-60年代的家電組裝起步，利用廉價勞動力和外資法規吸引日本廠商，形成美日台「三角貿易」。隨著產業升級，技術來源轉向美國，交通大學復校積極培育半導體人才，並在政府推動下成立電子檢驗中心，確保產品品質與國際公信力，奠定台灣科技業在全球的穩固地位。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">台灣2026年GDP可望破10% 經濟部長龔明鑫鬆口：有機會！</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=1&id=0000759056_SHG1UAWI4WPE1B7JO4RML" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">經濟部長龔明鑫表示，受惠於AI供應鏈強勁表現及傳統產業出口優於預期，台灣2026年經濟成長率（GDP）預測已達9%以上。外界近期預估，全年GDP甚至有機會突破10%。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">SpaceX帶動太空經濟熱潮 中國版Starlink坦言「好軌道已快被佔光」</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758738_APL6WSMO4DBAA47R7UJC6" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">SpaceX的IPO推動其市值突破兆美元，再度引發全球對低軌衛星與太空經濟的關注。在星鏈（Starlink）持續擴大全球領先地位之際，中國版Starlink「千帆星座計畫」的負責人近期公開指出，中國在低軌衛星領域與美國存在差距，坦言優良軌道已快被佔滿。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">半導體產業迎來政策扶持與市場機遇，全球經濟動態引發關注</h4>
+                                <a href="https://news.cnyes.com/news/print/6503630" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">台灣政府推動半導體業碳排放指引，韓國半導體景氣回暖帶動經濟，顯示產業受政策與市場雙重影響。地緣政治緊張與科技突破並存，台積電加速先進封裝，三星發布3D堆疊電晶體技術，展現產業創新與競爭力。聯準會及日本央行政策調整、台灣半導體缺電缺人等挑戰，以及全球資本市場變化，共同形塑半導體產業的未來走向。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">PC出貨面臨衰退挑戰<br>AI PC新架構戰與低價筆電市場競爭白熱化</h3>
+                    <div class="section-impact" id="impact_section_PC產業">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 面對NVIDIA、高通推動Arm PC生態擴張，華碩除持續深化AI PC布局外，也需提前建立Arm產品線與軟體生態合作能力，以掌握下一波平台轉換機會。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">議題精選：無人機認證與在地化要求升溫</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/most.asp?pack=77720&cnlid=1&cat=0&cf=A34" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">台灣無人機出口表現持續成長，然而台廠在拓展海外市場時，面臨當地冗長的認證時程挑戰，促使其策略從單純出口轉向在地化生產、合資與技術轉移。工研院取得美國Green UAS驗證機構資格，加速台灣廠商進軍美國市場，同時美國國防新創Anduril也加強與台灣供應鏈的合作並考慮在台設廠。許多台灣業者如銘旺、迅杰、拓凱等皆積極布局無人機相關業務，以應對全球區域供應鏈重組的趨勢。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">超微半導體廣告挑戰蘋果筆電 遊戲效能數據惹議</h4>
+                                <a href="https://n.yam.com/Article/20260616303739" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">蘋果推出低價MacBook Neo，引發市場關注。超微隨後發布廣告，宣稱其Ryzen筆電在遊戲與生產力上優於MacBook Neo，並指多款遊戲無法在Neo上運行。然而，《Notebookcheck》質疑超微廣告內容，指出部分遊戲無macOS版本且Ryzen實測表現不佳，甚至MacBook Neo在Geekbench跑分上表現更優。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">今日要聞內容-B7E1E0EC-ADFB-43F0-8EB9-8652EDC03FF9</h4>
+                                <a href="http://5850web.moneydj.com/z/zf/zufzVIP_B7E1E0EC-ADFB-43F0-8EB9-8652EDC03FF9_E_.djhtm" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">受惠於AI應用、高畫質影音及雲端運算需求，WiFi 7正加速普及，其中PC/NB市場滲透率預計今年將突破30%，網通供應鏈如立積也明顯感受到客戶升級需求。同時，產業已開始布局WiFi 8，博通預計2027年底完成認證，瑞昱也展示了能大幅縮短AP切換時間的WiFi 8解決方案。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">宏碁備料推升庫存創高 陳俊聖：PC售價漲勢趨緩</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000759099_XVV1SXNE8VWKGFL7QVSM8" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">宏碁董事長陳俊聖預期2026年下半年PC出貨可能下滑，但因平均單價提升，對營收影響有限。他同時樂觀看待NVIDIA Spark平台，認為其將為PC產業注入新動能，並推動AI PC市場發展。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">2026 年 PC 下半場：走向極端</h4>
+                                <a href="https://technews.tw/2026/06/18/2026-pc-second-half-heading-towards-extremes/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">2026年PC產業面臨AI排擠零組件供應導致價格暴漲與買氣下滑的嚴峻挑戰，預計出貨量將下滑超過10%。儘管高階機種價格高昂且供應不穩，市場上仍出現MacBook Neo與英特爾「螢火蟲計畫」下的平價Windows筆電，促使PC市場走向高階與平價並存的兩極化發展。消費者在選購時，入門需求可選擇平價機種，高階需求則需謹慎考量。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">記憶體與AI雙驅動<br>成本攀升促使產業鏈重組與價格調整</h3>
+                    <div class="section-impact" id="impact_section_上游廠商動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 記憶體與儲存晶片成本普漲，正對筆電市場與華碩構成定價與利潤壓力，促使其調整產品策略；同時，高通新平台與先進AI晶片發展，將加速市場結構轉變並引領未來PC技術革新。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">Marvell洽談台積電A14 營運長：AI競爭必須與最好的合作</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000759196_P3I2VK6C8F5XVK7NYFAL2&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">Marvell正加深與台積電的合作關係，其總裁兼營運長Chris Koopmans表示已與台積電洽談採用A14晶片技術生產下一代產品。公司認為，在AI競爭中必須與最好的夥伴合作，以確保產品的頂尖地位。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">Tim Cook證實受記憶體價格影響蘋果也將提高產品售價 #價格調漲 (249478)</h4>
+                                <a href="https://www.cool3c.com/article/249478" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">蘋果執行長Tim Cook證實，受記憶體與儲存成本飆漲影響，蘋果將提高產品售價以應對衝擊。儘管蘋果已透過調整產品線等措施分散壓力，但最終仍不得不面對價格調漲。預計下半年推出的iPhone 18標準機型，因記憶體升級以支援Apple Intelligence，其漲幅比例恐將高於Pro系列。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">iPhone 18 要漲價了？Tim Cook 證實記憶體成本飆升將反映在產品售價</h4>
+                                <a href="https://applealmond.com/posts/316779" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">蘋果執行長Tim Cook證實，因記憶體與儲存晶片成本飆升且難以吸收，iPhone、iPad與Mac等產品售價將不可避免地調漲。這波成本上升主要源於AI公司大量搶購晶片導致供需吃緊，其他科技公司如三星、微軟、索尼與戴爾也面臨相同漲價壓力。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">（獨家）華邦電NOR Flash首度打入NVIDIA供應鏈 挑戰奪5成市佔</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000759074_3Y9LNQ1186LDM13LXJR5A" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">華邦電NOR Flash傳出將於2026年下半正式打入NVIDIA的Vera Rubin AI伺服器供應鏈，預計在該平台取得主要市佔率，並有望在2027年達到半數市佔。由於AI伺服器對高容量NOR Flash用量激增，加上美光將重心轉移，導致NOR Flash供不應求，市場預期價格將持續走揚。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">記憶體與AI重劃低價PC遊戲規則 高通Snapdragon C折射市場變局</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758944_0QI8BMW25M2TXG3KIKPKH" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">高通在COMPUTEX 2026發表了入門級Arm架構NB平台Snapdragon C，目標是500美元以下的平價Windows筆電市場。此舉在記憶體成本飆升之際，被視為可能引導產業結構轉變。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">品牌廠策略轉型<br>虧損議題<br>華碩戴爾新品市場爭奪</h3>
+                    <div class="section-impact" id="impact_section_各品牌廠動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 華碩積極推出筆電特仕版與促銷活動以刺激銷量，加劇市場競爭；同時，戴爾為推廣AI PC所採取的區域定價策略，將直接挑戰華碩在中低階市場的競爭力，並促使其重新評估全球銷售策略。儘管部分半導體動態無直接衝擊，長期供應鏈變化仍為影響筆電產業成本與技術整合的潛在因素。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">三星DSEP平台加速無人化Fab布局 未來恐削弱工會談判籌碼</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000759202_1QM1G3TY1YA4B612X3RYM&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">三星電子正與半導體材料、零組件及設備協力廠商合作，建立製程資料即時共享生態系。此舉旨在透過協力廠商共同分析資料，將DSEP平台發展成AI驅動的工廠營運體系，以實現無人化晶圓廠的目標。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">三星高層罕見坦承SoC事業持續失血 拖累系統LSI 2026全年業績</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=759266&wpidx=4" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">三星電子系統LSI事業部長朴庸仁罕見坦承，其系統單晶片（SoC）業務持續虧損，對此感到痛心。他預計，由於SoC業務的拖累，系統LSI事業部在2026年全年將會出現整體虧損。此消息是朴庸仁在內部說明會上公開承認，並由韓媒iNews24報導。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">ASUS Vivobook 15 M1502NAQ-0091C150H 15.6吋特仕筆電 蜜誘金(AMD R5-150/8G+32GB/2TB SSD/Win11)</h4>
+                                <a href="https://tw.buy.yahoo.com/gdsale/ASUS-Vivobook-15-M1502NAQ-0091C150H-15-6%E5%90%8B%E7%89%B9%E4%BB%95%E7%AD%86%E9%9B%BB-%E8%9C%9C%E8%AA%98%E9%87%91--12140957.html" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">Yahoo購物中心推出ASUS Vivobook 15特仕筆電促銷，配備AMD R5-150、40G記憶體與2TB SSD，折扣後售價42,799元。筆電特色包含人臉辨識、背光鍵盤等，並搭配多重購物金、點數回饋、抽獎及信用卡優惠，吸引消費者。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">科技網</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/piclist.asp?CnlID=9&Cat=&datepublish=2026/6/18" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">此報導彙整了多項科技議題，包含華為藉由「韜定律」應對美國制裁，推動中國半導體自主及AI晶片發展，凸顯科技自主立場的強硬。同時，三星勞資協議暫緩罷工危機，員工將獲特別獎金。此外，Cadence正推動代理式AI在晶片設計應用，AI影像辨識與生成式AI技術應用也持續落地發展。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">XPS 13日本上市活動訪談透露大廠以Wildcat Lake對抗Macbook Neo的計畫只有在北美玩真的#dell xps 13 (249463)</h4>
+                                <a href="https://www.cool3c.com/article/249463" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">Dell XPS 13在北美以外的市場，基礎版定價顯著高於北美地區，最高可達三分之一。戴爾日本代表解釋此為市場策略差異，全球8GB記憶體筆電佔比低，故將重點放在AI PC，並調整不同地區的促銷時程。此區域訂價模式在Windows筆電市場中屢見不鮮，北美因其單一大型市場地位常有更優惠價格。</p>
+                        </div>
+                        </div></div></div></div>
+
+    <script>
+        function togglePanel(id) {
+            var el = document.getElementById(id);
+            if (el.style.display === "none" || el.style.display === "") {
+                el.style.display = "block";
+            } else {
+                el.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

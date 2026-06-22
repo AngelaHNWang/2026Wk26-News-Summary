@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk24 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b1120;
+            background-image: radial-gradient(ellipse at 50% -20%, #1e293b 0%, transparent 60%);
+            color: #e2e8f0;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            line-height: 1.4;
+            padding: 0.8rem 1rem;
+            margin: 0;
+            min-height: 100vh;
+            overflow-y: hidden;
+        }
+
+        /* === 標題區與歷史選單 === */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid #334155;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1px;
+            margin-bottom: 0;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+            flex-grow: 1;
+            text-align: center;
+        }
+        .history-nav {
+            position: relative;
+        }
+        .history-select {
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 0.3rem 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .history-select:hover {
+            border-color: #38bdf8;
+        }
+
+        /* === 四欄版面 === */
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            align-items: stretch;
+            height: calc(100vh - 4.5rem);
+        }
+
+        .info-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            height: 100%;
+        }
+
+        /* === 分組標題 === */
+        .group-title {
+            display: none;
+        }
+
+        /* === 分類區塊 === */
+        .cat-section {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: 0.6rem;
+        }
+        .cat-title {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid #334155;
+            border-top: 3px solid #22d3ee;
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #22d3ee;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            min-height: 4rem;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+
+        /* === 區塊層級 AI 觀點 (高亮色塊) === */
+        .section-impact {
+            margin-bottom: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(14, 165, 233, 0.25) 100%);
+            border-left: 4px solid #38bdf8;
+            padding: 0.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        }
+        .section-impact .impact-content {
+            font-size: 0.9rem;
+            color: #e0f2fe;
+            line-height: 1.6;
+            font-weight: 500;
+            margin: 0;
+        }
+        .section-impact strong {
+            color: #7dd3fc;
+            font-weight: 800;
+            margin-right: 0.2rem;
+            letter-spacing: 0.5px;
+            font-size: 0.95rem;
+        }
+
+        /* === 新聞清單 === */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 0.4rem;
+        }
+        .news-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .news-list::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 4px;
+        }
+        .news-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            border-left: 3px solid #38bdf8;
+            border-radius: 8px;
+            padding: 0.6rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .news-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: #475569;
+            transform: translateX(2px);
+        }
+        .news-header-compact {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+        .news-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.35;
+        }
+        .news-summary {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .link-btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .link-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+
+
+        /* === 響應式 === */
+        @media (max-width: 900px) {
+            .infographic-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 1rem;
+            }
+            .news-actions, .icon-btn {
+                display: none;
+            }
+            .impact-panel, .full-panel {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div style="width: 150px;"></div> <!-- 排版平衡用 -->
+        <h1>2026wk24 News Summary</h1>
+        <div style="width: 150px; text-align: right;">
+            
+        </div>
+    </div>
+
+    <div class="infographic-grid"><div class="info-column"><div class="cat-section"><h3 class="cat-title">台海兩岸產業經濟發展與全球供應鏈戰略競合</h3>
+                    <div class="section-impact" id="impact_section_國際經濟">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 綜合本週國際經濟新聞，涵蓋晶片專利、區域經濟動態及產業理論發展，對筆記型電腦市場及華碩的營運皆無直接影響；僅台積電專利訴訟的長期演變，可能間接牽動供應鏈穩定性與成本。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">台積電捲入美國專利侵權訴訟 經濟部：必要時提供協助</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758526_U4Y4X9C534Q74P5NRUNP8&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">台積電在美國面臨愛爾蘭專利授權公司Longitude Licensing與Marlin Semiconductor提出的專利侵權訴訟，兩者皆為非實施專利實體。儘管台積電正忙於生產先進製程晶片，仍需應對此法律挑戰。經濟部已表示必要時將提供協助。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">多地港口經濟穩步增長產業動能持續壯大--經濟·科技--人民網</h4>
+                                <a href="http://finance.people.com.cn/BIG5/n1/2026/0610/c1004-40737710.html" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">港口經濟作為海港城市發展引擎，近期交通運輸部規劃研究院在第四屆天津國際航運產業博覽會上，發布了《2025年度中國港口經濟發展報告》。該報告首次呈現了包含海港與河港城市的「中國港口經濟發展全景圖」，展現我國港口經濟發展的新態勢。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">無人機業者台中大會師 經濟部：非紅供應鏈方向不變</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758282_Z7938RTT7UEND53OMBXNV&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">台灣卓越無人機海外商機聯盟9日在台中舉辦大會師，總統賴清德親自出席，經濟部強調台灣發展無人機產業及非紅供應鏈的方向不變。政府將成立無人機產業國家隊，推動6年新台幣442億元計畫，並積極拓展國際市場。台灣已成為美國境外第一個Green UAS認證機構，無人機經台灣認證後即可直接外銷。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">構建中國產業經濟學自主知識體系（加快構建中國哲學社會科學自主知識體系） --觀點--人民網</h4>
+                                <a href="http://opinion.people.com.cn/BIG5/n1/2026/0610/c461530-40737123.html" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">此文強調建構中國產業經濟學自主知識體系的必要性與適時性，因應中國獨特的產業發展實踐與全球經濟變革。文章提出需著重發展以實體經濟為基礎的產業結構升級理論、兼顧發展與安全的產業經濟學，並融入人工智能與綠色低碳等新技術。最終目標是建立符合中國實際的分析範式與理論框架，以習近平經濟思想為指導，解決重大現實問題並提升國際學術影響力。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">【蔡明芳時間】台灣經濟發展—透視戰後初期的台灣經濟</h4>
+                                <a href="https://www.rti.org.tw/programnews?uid=4&pid=106506" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">新聞回顧台灣戰後初期的經濟發展，當時台灣面臨因日本戰敗及物資短缺引發的惡性通膨。在產業轉型上，政府收歸日治時期企業，並留用近三萬名日籍技術人員傳授生產技能。此舉帶動了台灣鐵工所等產業群聚效應，為台灣早期工業發展奠定基礎。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">PC出貨面臨衰退挑戰<br>AI PC新架構戰與低價筆電市場競爭白熱化</h3>
+                    <div class="section-impact" id="impact_section_PC產業">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 面對NVIDIA、高通推動Arm PC生態擴張，華碩除持續深化AI PC布局外，也需提前建立Arm產品線與軟體生態合作能力，以掌握下一波平台轉換機會。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">聯陽EC、Retimer傳打入RTX Spark平台 PC市場仍是主力</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758610_KVZ7YQDS0TP6HQ12W6CLG" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">聯陽宣布其EC晶片及HDMI 2.1 Retimer方案已成功導入美系代理式AI運算平台，並取得多數設計訂單。公司已完成量產準備，預計最快在2026年下半年開始量產出貨，主要將供應全球各大PC製造商。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">Veeam推全新資料與AI信任成熟度模型 評估企業AI準備度</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=14&cat=50&id=0000756675_4EJ52S2L8WHN8747URA24" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">Veeam Software推出「資料與人工智慧信任成熟度模型」，旨在協助企業評估並強化其AI管理與營運能力。研究指出，儘管多數企業已部署AI且對擴展充滿信心，但實際治理與營運準備度存在顯著差距，導致許多AI計畫面臨風險。此模型提供客觀評估與建議，以彌補此落差，確保AI系統能被有效理解、控制與驗證。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">微星徐祥：記憶體供貨能見度僅一個月，PC 漲價效應第三季見真章</h4>
+                                <a href="https://technews.tw/2026/06/12/consumer-memory-supply-visibility-limited-to-one-month/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">微星董事長徐祥指出，記憶體供貨能見度僅一個月，導致第二、三季DIY市場不佳且業務接單彈性受限，但CPU缺貨問題有望在第二、三季緩解。儘管今年上半年因記憶體漲價導致PC銷量下滑，但業者透過提前拉貨、提升單價及嚴控毛利率，仍使營收獲利雙雙走揚。消費者對漲價新品多持觀望態度，預計PC售價調漲的真實影響將於第三季舊價產品消耗殆盡後顯現。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">AI代理元年來臨 如何重燃AI PC需求？</h4>
+                                <a href="https://www.rti.org.tw/news?uid=3&pid=214010" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">AI代理(AI Agent)被視為下一波AI普及關鍵，有望將AI PC從單純硬體升級轉變為個人AI助理平台，重燃市場需求。輝達執行長黃仁勳指出，AI代理將使PC從被動工具變主動協作，為此推出RTX Spark平台。儘管研調機構看好AI筆電滲透率大幅提升，分析師仍認為高單價與本地運算場景限制，市場成長將是逐步而非爆發性。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">運算能力門檻如何定義，將如何影響台廠 AI 晶片產品佈局？</h4>
+                                <a href="https://cdn.technews.tw/ai-agent/tightening/13939/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">微軟與英特爾將AI PC的算力門檻定調為40 TOPS以上，並要求16GB記憶體，這對台灣IC設計廠帶來極高的財務與技術門檻。台廠正從雲端訓練轉向終端推論，並透過軟硬協同、系統整合、液冷技術及異質整合等方式，追求高毛利與平台定義權。未來競爭關鍵在於提供具備高性價比與資安隱私優勢的在地化推論方案，而非盲目追求算力極大化。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">全球半導體上游廠擴建受阻<br>供應鏈穩定及成本成焦點</h3>
+                    <div class="section-impact" id="impact_section_上游廠商動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> <ul style='padding-left: 1.2rem; margin-top: 0.4rem; margin-bottom: 0;'><li style='margin-bottom: 0.3rem;'>中國記憶體產業鏈的加速擴張與上市，預期將強化全球記憶體市場的競爭，可能影響筆電記憶體供應穩定性及價格。華碩等筆電品牌應密切關注，以調整採購策略。</li><li style='margin-bottom: 0.3rem;'>此新聞主要探討南韓混凝土罷工對半導體廠房建設的直接影響，對筆電市場或華碩無直接關聯或立即衝擊。</li></ul></div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">從佰維到江波龍 中國記憶體產業鏈加速資本布局</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758473_08J5AOKW6D62NG4ZN5E5E" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">長鑫科技與長江存儲正積極籌備公開上市之際，中國記憶體產業鏈的其他業者也紛紛展開擴產、募資與上市計畫。這涵蓋了記憶體模組、控制晶片與利基型DRAM等多個領域，顯示中國記憶體產業已逐步形成完整的產業鏈體系。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">南韓混凝土罷工重擊半導體 三星、SK海力士建廠傳中斷</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlId=1&id=0000758628_OBF5D8K03X2SER7QNPGZ0" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">南韓預拌混凝土運輸工會罷工，導致三星電子平澤園區與SK海力士龍仁半導體聚落的廠房建設混凝土澆置作業中斷。南韓業界擔憂，若罷工持續，恐將波及半導體產線。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">賴清德和魏哲家屏東合體 台積電進駐屏科專區、啟動南台灣半導體 S 廊帶</h4>
+                                <a href="https://www.cmmedia.com.tw/home/articles/61345" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">總統賴清德出席屏東科學園區半導體供應鏈專區聯合動土典禮，與台積電董事長魏哲家合體。此專區為台灣首個由台積電規劃設計的半導體產業鏈園區，將串聯嘉義至屏東，打造南臺灣半導體S廊帶。政府承諾將整備水、電、土地及人才等資源，以支持產業發展，提升台灣半導體供應鏈的完整性和韌性。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">如何解讀雙方協議對 HBM 供應鏈穩定性的影響？</h4>
+                                <a href="https://cdn.technews.tw/ai-agent/nvidia-and-sk-hynix-announce-multi-year-technology-collaboration/13446/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">HBM因AI算力需求劇增，已從標準零組件轉為戰略物資，市場趨勢轉向與客戶簽訂多年期長約。為確保供應穩定，三星與SK海力士與台積電合作開發HBM4底層邏輯晶粒，形成「台韓鐵三角」新供應鏈模式。這導致DDR5與利基型記憶體長期缺貨，促使全球記憶體產業以AI為核心進行權力重組。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">半導體超級週期效應擴散 SK海力士擬接受設備廠罕見漲價請求</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758508_HQM6FBNOL0L4WU9O49XAY&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">SK海力士因高頻寬記憶體（HBM）特需，單季營業利益創歷史新高。其設備合作廠商因此要求調漲設備採購價格，SK海力士正考慮接受此罕見的漲價請求，顯示半導體大廠獲利正惠及供應鏈。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">品牌廠以AI為核心策略佈局新世代產品與技術合作</h3>
+                    <div class="section-impact" id="impact_section_各品牌廠動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 筆記型電腦市場正加速邁向AI PC主流化，整體產業受益於AI應用需求成長。華碩積極佈局，藉由整合AI工具鞏固其在教育市場的領導地位，同時在高階電競與高效能AI硬體領域持續強化其領先優勢。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">李在鎔傳隨南韓總統訪義大利 三星深化意法半導體合作受矚</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=9&id=0000758566_K266WXQ85UXA147245J2U" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">三星電子會長李在鎔據傳將再次訪問義大利，業界預期此行旨在推動三星在歐洲擴大車用電子市場版圖。此舉將深化三星在車用及功率半導體領域的合作。韓媒報導李在鎔將配合南韓總統行程出席相關活動。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">從雲端協作到 AI 助教 華碩新款 Chromebook 助攻培育新世代數位力</h4>
+                                <a href="https://n.yam.com/Article/20260611799940" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">華碩推出ASUS Chromebook CM32 Detachable與CX14兩款新品，搶攻校園與教育市場。這些Chromebook搭載ChromeOS系統，整合Google雲端生態系及Gemini AI工具，旨在提升學生與教師的學習與協作效率。新品具備輕薄耐用設計、高解析度螢幕及長效電池，支援Wi-Fi 7，並將AI工具深度整合於學習情境中，協助培養新世代數位能力。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">微星徐祥：CPU缺貨逐步改善 AI伺服器、AI PC扮新成長動能</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=1&id=0000758507_HS66F7EILI8QBU84N5QJ9" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">微星董事長徐祥在股東會上指出，2025年全球經濟進入後升息時代，儘管存在地緣政治等不確定性，但AI應用從雲端擴展至邊緣端，將為PC產業帶來結構性成長。微星除鞏固電競市場外，也將積極布局AI領域。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">《科技聽IC》不好賣也要做？一台10萬元的AI PC如何引爆下個科技戰場？</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=1&id=0000758477_N9T3IW9W89ZH0R6DUMAUC" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">由於提供的網頁內容中新聞主體內文缺漏，無法針對新聞內容生成精簡敘述。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">windwithme Computex 2026 AI Together新品分享(文長圖多影片多)</h4>
+                                <a href="https://m.eprice.com.tw/tech/talk/1184/5736196/1" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">Computex 2026以「AI Together」為主題，展示了比往年更多的AI伺服器與相關新品，顯示AI已成為產業核心。多家品牌如MSI、GIGABYTE和ASUS推出了搭載Intel Panther Lake或AMD Ryzen AI處理器、NVIDIA RTX 50系列GPU的AI筆電、遊戲掌機及迷你電腦。展會內容涵蓋AI運算、機器人、智慧移動與次世代科技，並有許多全球首發硬體亮相。</p>
+                        </div>
+                        </div></div></div></div>
+
+    <script>
+        function togglePanel(id) {
+            var el = document.getElementById(id);
+            if (el.style.display === "none" || el.style.display === "") {
+                el.style.display = "block";
+            } else {
+                el.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
