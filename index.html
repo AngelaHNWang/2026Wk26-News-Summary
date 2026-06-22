@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk26 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b1120;
+            background-image: radial-gradient(ellipse at 50% -20%, #1e293b 0%, transparent 60%);
+            color: #e2e8f0;
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            line-height: 1.4;
+            padding: 0.8rem 1rem;
+            margin: 0;
+            min-height: 100vh;
+            overflow-y: hidden;
+        }
+
+        /* === 標題區與歷史選單 === */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid #334155;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1px;
+            margin-bottom: 0;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+            flex-grow: 1;
+            text-align: center;
+        }
+        .history-nav {
+            position: relative;
+        }
+        .history-select {
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 0.3rem 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .history-select:hover {
+            border-color: #38bdf8;
+        }
+
+        /* === 四欄版面 === */
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            align-items: stretch;
+            height: calc(100vh - 4.5rem);
+        }
+
+        .info-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            height: 100%;
+        }
+
+        /* === 分組標題 === */
+        .group-title {
+            display: none;
+        }
+
+        /* === 分類區塊 === */
+        .cat-section {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            gap: 0.6rem;
+        }
+        .cat-title {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid #334155;
+            border-top: 3px solid #22d3ee;
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #22d3ee;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            min-height: 4rem;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+
+        /* === 區塊層級 AI 觀點 (高亮色塊) === */
+        .section-impact {
+            margin-bottom: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(14, 165, 233, 0.25) 100%);
+            border-left: 4px solid #38bdf8;
+            padding: 0.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        }
+        .section-impact .impact-content {
+            font-size: 0.9rem;
+            color: #e0f2fe;
+            line-height: 1.6;
+            font-weight: 500;
+            margin: 0;
+        }
+        .section-impact strong {
+            color: #7dd3fc;
+            font-weight: 800;
+            margin-right: 0.2rem;
+            letter-spacing: 0.5px;
+            font-size: 0.95rem;
+        }
+
+        /* === 新聞清單 === */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 0.4rem;
+        }
+        .news-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .news-list::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 4px;
+        }
+        .news-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            border-left: 3px solid #38bdf8;
+            border-radius: 8px;
+            padding: 0.6rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .news-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: #475569;
+            transform: translateX(2px);
+        }
+        .news-header-compact {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+        .news-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.35;
+        }
+        .news-summary {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .link-btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .link-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+
+
+        /* === 響應式 === */
+        @media (max-width: 900px) {
+            .infographic-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 1rem;
+            }
+            .news-actions, .icon-btn {
+                display: none;
+            }
+            .impact-panel, .full-panel {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div style="width: 150px;"></div> <!-- 排版平衡用 -->
+        <h1>2026wk26 News Summary</h1>
+        <div style="width: 150px; text-align: right;">
+            
+                <div class="history-nav">
+                    <select class="history-select" onchange="if(this.value) window.location.href=this.value;">
+                        <option value="">切換歷史週報...</option>
+                        <option value="2026wk26.html" selected>2026wk26</option><option value="2026wk25.html" >2026wk25</option><option value="2026wk24.html" >2026wk24</option>
+                    </select>
+                </div>
+                
+        </div>
+    </div>
+
+    <div class="infographic-grid"><div class="info-column"><div class="cat-section"><h3 class="cat-title">美國聯準會六月決議及經濟展望揭示全球焦點</h3><div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">Fed 6月聲明全文+最新經濟預測</h4>
+                                <a href="https://news.cnyes.com/news/id/6503798" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">新任美聯儲主席華許主持首場會議，一致決議維持利率在 3.50% 至 3.75% 不變；雖然美國經濟與勞動市場維持穩健，但受到中東衝突等能源供應衝擊，通膨壓力依舊高企，導致官方最新預測與點陣圖集體轉向鷹派，不僅大幅上修了 2026 年的通膨與利率預期，更暗示降息步伐將進一步延後，確立了「高利率維持更久」的政策基調。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">PC出貨面臨衰退挑戰<br>AI PC新架構戰與低價筆電市場競爭白熱化</h3>
+                    <div class="section-impact" id="impact_section_PC產業">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 面對NVIDIA、高通推動Arm PC生態擴張，華碩除持續深化AI PC布局外，也需提前建立Arm產品線與軟體生態合作能力，以掌握下一波平台轉換機會。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">黃仁勳的PC革命為何推不動？RTX Spark四大痛點曝光</h4>
+                                <a href="https://www.mirrormedia.mg/external/amp/mirrordaily_68354" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">輝達執行長黃仁勳看好RTX Spark筆電能「重新發明PC產品線」，然而首波六大PC品牌合計訂單量僅約10萬台，面臨推廣挑戰。業界歸納其四大痛點為高定價、ARM架構相容性、電競玩家不買單及AI需求不明確。儘管輝達強調已有百家軟體供應商支援，專業人士仍偏好蘋果Mac系列，輝達需要時間說服市場改變習慣。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">PC 廠商是否會效法蘋果轉向 ARM 自研晶片？</h4>
+                                <a href="https://technews.tw/ai-agent/the-era-of-apple-and-intel-macs-is-coming-to-an-end-this-year/15412/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">蘋果M系列晶片成功引發PC產業轉向ARM架構的趨勢，微軟正積極推動Windows on ARM生態，高通、輝達、聯發科等廠商也將推出ARM PC晶片。此轉型旨在讓PC廠商擺脫對單一供應商依賴，追求軟硬體整合，並利用ARM在能效比與AI運算上的優勢，挑戰英特爾與AMD的市場地位，預期將重塑半導體供應鏈。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">微軟現在讓搭載6GB以上RTX 30獨顯的電腦也可使用Copilot+ PC的裝置端AI模型 #gpu (249391)</h4>
+                                <a href="https://www.cool3c.com/article/249391" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">微軟最初為Copilot+ PC設定了嚴格的NPU和記憶體要求，但市場反應不如預期，因此現在放寬限制。根據GitHub上的說明，微軟將原本僅限Copilot+ PC認證裝置的裝置端AI模型，開放給搭載6GB以上NVIDIA RTX 30系列獨立顯示卡的電腦使用。此舉顯示微軟可能淡化NPU在AI PC中的唯一性，並將宣傳重點轉向更廣泛的「AI PC」概念。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">上游供需緊俏推升報價<br>重塑原廠獲利與產業分配</h3>
+                    <div class="section-impact" id="impact_section_上游廠商動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 上游記憶體、晶片與儲存裝置等關鍵零組件成本全面上揚，將顯著推升筆電製造成本。此趨勢將導致華碩等廠商毛利承壓、產品定價面臨挑戰，並最終影響終端市場價格與競爭格局。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">記憶體合約價疊加拉抬 三大記憶體原廠2026年獲利大豐收</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000759236_GFQ17N6Q4O8TZP565L5XS" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">記憶體產業正進入超級週期，價格持續飆漲。受上游供貨吃緊影響，2026年第2季合約價已上漲40%，預計第3季還將再漲3~4成，推動三大記憶體原廠全年獲利暴增。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">台積電 2 奈米訂價權如何重塑半導體利潤分配？</h4>
+                                <a href="https://technews.tw/ai-agent/greensban/15636/" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">台積電2奈米製程預計2026年量產，目前試產良率已達65%，並吸引蘋果、輝達等大客戶預訂。2奈米晶圓的平均銷售價格預計將突破3萬美元，台積電藉由技術領先與積極定價策略，目標確保長期毛利率與營收成長，並將半導體獲利邏輯從規模經濟轉向技術溢價。這將使IC設計商面臨「晶片通膨」挑戰，促使產業利潤向具技術壟斷力的上游晶圓代工端高度集中。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">HDD供應吃緊加劇 2Q26大宗貿易價季增10%、雲端巨頭也缺貨</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758749_ZGO6OEXA5SBNZJ8Z7ZXWE&cf=A21" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">2026年第二季，機械硬碟（HDD）的大宗貿易價格季增約10%，漲幅顯著擴大。市場通路商難以取得1TB至2TB的低容量HDD貨源，同時超大規模雲端業者對大容量近線硬碟需求亦受影響。</p>
+                        </div>
+                        </div></div></div><div class="info-column"><div class="cat-section"><h3 class="cat-title">AI PC時代品牌廠積極布局從硬體升級到全球市場版圖競逐</h3>
+                    <div class="section-impact" id="impact_section_各品牌廠動態">
+                        <div class="impact-content">💡 <strong>[AI觀點]</strong> 蘋果平價AI與輝達聯發科聯盟，正加速筆電市場裝置端AI普及及競爭白熱化。華碩需加緊AI筆電創新與國際佈局，以鞏固並擴大其市場份額。</div>
+                    </div>
+                    <div class="news-list">
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">蘋果MacBook Neo 2傳升級記憶體 擴大裝置端AI普及率</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000758964_6P2LNNBJ5K4K1N5EGKQKY" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">據傳蘋果正規劃新一代MacBook Neo 2，將維持約599美元的平價定位。這款新機型預計搭載A19 Pro晶片與12GB統一記憶體，有望成為蘋果旗下價格最低且能執行最先進裝置端AI模型的Mac產品。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">輝達進軍AI PC 宏碁陳俊聖：樂見新競爭者激起新火花 宏碁H2營業額將提升</h4>
+                                <a href="https://news.cnyes.com/news/id/6502799" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">宏碁董事長陳俊聖樂見輝達與聯發科合作進軍AI PC市場，認為新競爭者能激發創新火花。他預期下半年PC市場將面臨硬體漲價壓力，消費者將分流為剛需、降規或延後採購三種類型。儘管總出貨量可能下滑，宏碁仍預期因產品均價提升而提高下半年營業額。</p>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-header-compact">
+                                <h4 class="news-title">華碩直搗三星、樂金主場 喊話3年內登頂南韓外商PC市場</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=1&id=0000759243_FMK173AT5XQ9IB2BGCLB6" target="_blank" class="action-btn link-btn" title="開啟原始新聞">🔗 原文</a>
+                            </div>
+                            <p class="news-summary">華碩看準南韓半導體及IT產業優勢，將以規模經濟與價格競爭力策略，切入由三星和樂金主導的南韓PC市場B2B領域。華碩更立下目標，預計在三年內成為南韓最大的外商PC品牌。</p>
+                        </div>
+                        </div></div></div></div>
+
+    <script>
+        function togglePanel(id) {
+            var el = document.getElementById(id);
+            if (el.style.display === "none" || el.style.display === "") {
+                el.style.display = "block";
+            } else {
+                el.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
